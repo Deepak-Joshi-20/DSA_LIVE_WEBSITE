@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Student Dashboard — DSA TrainHub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="dash-wrap">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo"><div class="nav-logo">DSA <span>TrainHub</span></div></div>
+    <nav class="sb-nav">
+      <div class="sb-sec">Main</div>
+      <a href="student-dashboard.html" class="active"><span class="ic">🏠</span> Dashboard</a>
+      <a href="my-program.html"><span class="ic">📚</span> My Program</a>
+      <a href="assignments.html"><span class="ic">📝</span> Assignments</a>
+      <a href="leaderboard.html"><span class="ic">🏆</span> Leaderboard</a>
+      <div class="sb-sec">DSA Tools</div>
+      <a href="dsa-demo.html"><span class="ic">⚡</span> DSA Live Demo</a>
+      <a href="search-demo.html"><span class="ic">🔍</span> Search Demo</a>
+    </nav>
+    <div class="sb-user">
+      <div class="av" id="uAvatar">?</div>
+      <div class="sb-user-info">
+        <strong id="uName">Loading…</strong>
+        <small id="uProg">—</small>
+        <a href="#" onclick="logout()">Logout</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="ph">
+      <h1>Welcome back, <span id="greeting">Student</span> 👋</h1>
+      <p>Your learning progress at a glance. Open the ⚡ DSA Log to see live operations.</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="sc"><div class="sc-icon">📊</div><div class="sc-label">Progress</div><div class="sc-val" id="sProg">—</div><div class="sc-sub">↑ +5% this week</div></div>
+      <div class="sc"><div class="sc-icon">✅</div><div class="sc-label">Assignments Done</div><div class="sc-val">14/20</div><div class="sc-sub">6 remaining</div></div>
+      <div class="sc"><div class="sc-icon">🔥</div><div class="sc-label">Streak</div><div class="sc-val">7 days</div><div class="sc-sub">Keep going!</div></div>
+      <div class="sc"><div class="sc-icon">⭐</div><div class="sc-label">Rank</div><div class="sc-val">#12</div><div class="sc-sub">Top 10%</div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title">Topic Progress <span class="dsa-badge">LinkedList Traversal</span></div>
+        <div class="prog-bar-wrap" id="topicBars">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Upcoming Sessions</div>
+        <div class="sess-list">
+          <div class="sess-item"><div class="sess-date"><div class="sess-d">09</div><div class="sess-m">APR</div></div><div class="sess-info"><strong>Graph Traversal — BFS &amp; DFS</strong><small>6:00 PM · Zoom</small></div></div>
+          <div class="sess-item"><div class="sess-date"><div class="sess-d">12</div><div class="sess-m">APR</div></div><div class="sess-info"><strong>Dijkstra's Algorithm</strong><small>7:00 PM · Zoom</small></div></div>
+          <div class="sess-item"><div class="sess-date"><div class="sess-d">15</div><div class="sess-m">APR</div></div><div class="sess-info"><strong>Weekly Mock Contest #8</strong><small>4:00 PM · HackerRank</small></div></div>
+          <div class="sess-item"><div class="sess-date"><div class="sess-d">18</div><div class="sess-m">APR</div></div><div class="sess-info"><strong>DP — Memoization</strong><small>6:00 PM · Zoom</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Assignments <a href="assignments.html">View all →</a></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Assignment</th><th>Topic</th><th>Due</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Implement BFS on Grid</td><td>Graphs</td><td>Apr 8</td><td>92/100</td><td><span class="pill p-purple">Submitted</span></td></tr>
+            <tr><td>Longest Increasing Subseq</td><td>DP</td><td>Apr 12</td><td>—</td><td><span class="pill p-yellow">Pending</span></td></tr>
+            <tr><td>LRU Cache Design</td><td>Design</td><td>Apr 15</td><td>—</td><td><span class="pill p-yellow">Pending</span></td></tr>
+            <tr><td>Binary Tree Zigzag</td><td>Trees</td><td>Mar 30</td><td>88/100</td><td><span class="pill p-purple">Submitted</span></td></tr>
+            <tr><td>Find All Permutations</td><td>Recursion</td><td>Mar 22</td><td>95/100</td><td><span class="pill p-purple">Submitted</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/dsa-engine.js"></script>
+<script src="../js/log-panel.js"></script>
+<script>
+const session = requireAuth('student');
+if (session) {
+  document.getElementById('greeting').textContent = session.name.split(' ')[0];
+  document.getElementById('uName').textContent = session.name;
+  document.getElementById('uProg').textContent = session.program || 'Student';
+  document.getElementById('uAvatar').textContent = session.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sProg').textContent = (session.progress||0) + '%';
+}
+
+// Render topic bars — LinkedList traversal logged
+const topics = [
+  {name:'Arrays & Hashing', pct:100},
+  {name:'Linked Lists',      pct:100},
+  {name:'Trees & BST',       pct:80},
+  {name:'Graphs & BFS/DFS',  pct:55},
+  {name:'Dynamic Programming',pct:20},
+  {name:'Advanced Topics',   pct:0},
+];
+// This traverses a linked list to get topics — logged!
+DSALogger.log('LinkedList', `Traversing topic list (${topics.length} nodes) to render progress bars`);
+document.getElementById('topicBars').innerHTML = topics.map(t => `
+  <div class="prog-bar-wrap">
+    <div class="pb-row"><span class="pb-name">${t.name}</span><span class="pb-pct">${t.pct}%</span></div>
+    <div class="pb"><div class="pb-fill" style="width:${t.pct}%"></div></div>
+  </div>`).join('');
+</script>
+</body>
+</html>

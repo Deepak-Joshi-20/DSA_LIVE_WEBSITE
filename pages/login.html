@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Login — DSA TrainHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css"></head>
+<body>
+<nav class="navbar" id="navbar"><div class="nav-logo"><a href="../index.html">DSA <span>TrainHub</span></a></div><div class="nav-cta"><a href="register.html" class="btn btn-primary btn-sm">Register</a></div></nav>
+<div class="auth-wrap">
+  <div class="blob blob1" style="position:fixed"></div><div class="blob blob2" style="position:fixed"></div><div class="grid-lines" style="position:fixed;inset:0"></div>
+  <div class="auth-card">
+    <div class="auth-logo">DSA <span>TrainHub</span></div>
+    <h2>Welcome back</h2><p class="auth-sub">Sign in to your account</p>
+    <div id="alert" class="alert"></div>
+    <div class="role-tabs">
+      <div class="rtab active" onclick="setRole('student',this)">🎓 Student</div>
+      <div class="rtab" onclick="window.location.href='admin-login.html'">🛡️ Admin</div>
+    </div>
+    <form onsubmit="doLogin(event)">
+      <div class="fg"><label>Email</label><input type="email" id="email" placeholder="student@dsa.com" required/></div>
+      <div class="fg"><label>Password</label><input type="password" id="password" placeholder="••••••••" required/></div>
+      <button type="submit" class="btn btn-primary">Sign In →</button>
+    </form>
+    <div class="divhr"><hr><span>Demo credentials</span><hr></div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:.8rem;font-family:var(--mono);color:var(--muted);line-height:2">
+      <strong style="color:var(--text)">Student:</strong> student@dsa.com / student123<br>
+      <strong style="color:var(--text)">Admin:</strong> use Admin tab →
+    </div>
+    <p class="auth-sw">No account? <a href="register.html">Enroll free →</a></p>
+  </div>
+</div>
+<script src="../js/dsa-engine.js"></script>
+<script>
+let currentRole = 'student';
+function setRole(r,el){currentRole=r;document.querySelectorAll('.rtab').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+function doLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  const pass=document.getElementById('password').value;
+  const alertEl=document.getElementById('alert');
+  // Check demo credentials
+  const demoUsers={
+    'student@dsa.com':{name:'Rahul Kumar',role:'student',program:'DSA Intermediate',password:'student123',progress:62},
+    'admin@dsa.com':{name:'Admin User',role:'admin',program:null,password:'admin123',progress:0}
+  };
+  const u=demoUsers[email];
+  if(!u||u.password!==pass){alertEl.className='alert alert-error';alertEl.style.display='block';alertEl.textContent='Invalid email or password';return}
+  if(currentRole==='student'&&u.role!=='student'){alertEl.className='alert alert-error';alertEl.style.display='block';alertEl.textContent='Use Admin portal';return}
+  setSession({...u,email});
+  alertEl.className='alert alert-success';alertEl.style.display='block';alertEl.textContent='Login successful! Redirecting…';
+  setTimeout(()=>window.location.href=u.role==='admin'?'admin-dashboard.html':'student-dashboard.html',900);
+}
+window.addEventListener('scroll',()=>document.getElementById('navbar')?.classList.toggle('scrolled',scrollY>40));
+</script>
+</body></html>

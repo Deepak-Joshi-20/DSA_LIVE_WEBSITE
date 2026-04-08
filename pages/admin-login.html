@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Login — DSA TrainHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css"></head>
+<body>
+<nav class="navbar" id="navbar"><div class="nav-logo"><a href="../index.html">DSA <span>TrainHub</span></a></div><div class="nav-cta"><a href="login.html" class="btn btn-ghost">Student Login</a></div></nav>
+<div class="auth-wrap">
+  <div class="blob blob1" style="position:fixed;background:radial-gradient(circle,var(--a2),transparent)"></div><div class="grid-lines" style="position:fixed;inset:0"></div>
+  <div class="auth-card">
+    <div class="auth-logo">🛡️ Admin Portal</div>
+    <h2>Admin Access</h2><p class="auth-sub">Restricted to authorized admins only</p>
+    <div id="alert" class="alert"></div>
+    <div class="role-tabs">
+      <div class="rtab" onclick="window.location.href='login.html'">🎓 Student</div>
+      <div class="rtab active">🛡️ Admin</div>
+    </div>
+    <form onsubmit="doAdminLogin(event)">
+      <div class="fg"><label>Admin Email</label><input type="email" id="email" placeholder="admin@dsa.com" required/></div>
+      <div class="fg"><label>Password</label><input type="password" id="password" placeholder="••••••••" required/></div>
+      <button type="submit" class="btn btn-primary">Access Dashboard →</button>
+    </form>
+    <div class="divhr"><hr><span>Demo</span><hr></div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:.8rem;font-family:var(--mono);color:var(--muted)">admin@dsa.com / admin123</div>
+  </div>
+</div>
+<script src="../js/dsa-engine.js"></script>
+<script>
+function doAdminLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  const pass=document.getElementById('password').value;
+  const alertEl=document.getElementById('alert');
+  if(email==='admin@dsa.com'&&pass==='admin123'){
+    setSession({name:'Admin User',role:'admin',email,program:null,progress:0});
+    alertEl.className='alert alert-success';alertEl.style.display='block';alertEl.textContent='Access granted! Redirecting…';
+    setTimeout(()=>window.location.href='admin-dashboard.html',900);
+  } else {
+    alertEl.className='alert alert-error';alertEl.style.display='block';alertEl.textContent='Invalid admin credentials';
+  }
+}
+window.addEventListener('scroll',()=>document.getElementById('navbar')?.classList.toggle('scrolled',scrollY>40));
+</script>
+</body></html>

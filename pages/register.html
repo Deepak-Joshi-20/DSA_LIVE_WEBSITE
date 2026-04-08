@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Enroll — DSA TrainHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css"></head>
+<body>
+<nav class="navbar" id="navbar"><div class="nav-logo"><a href="../index.html">DSA <span>TrainHub</span></a></div><div class="nav-cta"><a href="login.html" class="btn btn-ghost">Login</a></div></nav>
+<div class="auth-wrap" style="padding-top:120px">
+  <div class="blob blob1" style="position:fixed"></div><div class="blob blob2" style="position:fixed"></div><div class="grid-lines" style="position:fixed;inset:0"></div>
+  <div class="auth-card" style="max-width:540px">
+    <div class="auth-logo">DSA <span>TrainHub</span></div>
+    <h2>Create Account</h2>
+    <p class="auth-sub">Enrolling adds you to the <strong style="color:#a89dff">Linked List</strong> registry &amp; <strong style="color:var(--gold)">Stack</strong> history</p>
+    <div id="alert" class="alert"></div>
+    <form onsubmit="doRegister(event)">
+      <div class="form-row">
+        <div class="fg"><label>Full Name *</label><input type="text" id="name" placeholder="Your name" required/></div>
+        <div class="fg"><label>Phone</label><input type="tel" id="phone" placeholder="+91 9999999999"/></div>
+      </div>
+      <div class="fg"><label>Email *</label><input type="email" id="email" placeholder="you@example.com" required/></div>
+      <div class="form-row">
+        <div class="fg"><label>Password *</label><input type="password" id="password" placeholder="Min 6 chars" required/></div>
+        <div class="fg"><label>College</label><input type="text" id="college" placeholder="IIT, NIT etc."/></div>
+      </div>
+      <div class="fg"><label>Program *</label>
+        <select id="program" required>
+          <option value="">-- Select program --</option>
+          <option value="DSA Foundations">DSA Foundations (8 weeks) — ₹4,999</option>
+          <option value="DSA Intermediate">DSA Intermediate (12 weeks) — ₹8,999</option>
+          <option value="Competitive Pro">Competitive Pro (16 weeks) — ₹13,999</option>
+        </select>
+      </div>
+      <div class="fg"><label>Batch *</label>
+        <select id="batch" required>
+          <option value="">-- Select batch --</option>
+          <option value="Batch 6 (May 1)">Batch 6 — Starts May 1, 2026</option>
+          <option value="Batch 7 (June 1)">Batch 7 — Starts June 1, 2026</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Enroll → Add to Linked List</button>
+    </form>
+    <p class="auth-sw">Already enrolled? <a href="login.html">Sign in</a></p>
+  </div>
+</div>
+<script src="../js/dsa-engine.js"></script>
+<script>
+function doRegister(e){
+  e.preventDefault();
+  const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim().toLowerCase();
+  const password=document.getElementById('password').value;
+  const program=document.getElementById('program').value;
+  const batch=document.getElementById('batch').value;
+  const alertEl=document.getElementById('alert');
+  if(!name||!email||!password||!program||!batch){alertEl.className='alert alert-error';alertEl.style.display='block';alertEl.textContent='Please fill all required fields';return}
+  // Use the DSA Engine to enroll!
+  const s=EMS.enroll(name,email,program,batch);
+  setSession({name,email,role:'student',program,batch,progress:s.progress,id:s.id});
+  alertEl.className='alert alert-success';alertEl.style.display='block';
+  alertEl.textContent=`🎉 Enrolled! Node ID:${s.id} added to Linked List. Redirecting…`;
+  setTimeout(()=>window.location.href='student-dashboard.html',1200);
+}
+window.addEventListener('scroll',()=>document.getElementById('navbar')?.classList.toggle('scrolled',scrollY>40));
+</script>
+</body></html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Search Demo — DSA TrainHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.demo-s{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;margin-bottom:18px}
+.demo-input{background:var(--bg2);border:1.5px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:10px;font-size:.88rem;font-family:var(--mono);outline:none;width:220px;transition:border-color .2s}
+.demo-input:focus{border-color:var(--accent)}
+.out{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:var(--mono);font-size:.78rem;line-height:1.9;min-height:80px;margin-top:14px;white-space:pre-wrap;color:var(--text)}
+.ok{color:var(--a3)}.err{color:var(--a2)}.info{color:#a89dff}.step{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="nav-logo">DSA <span>TrainHub</span></div></div>
+    <nav class="sb-nav">
+      <div class="sb-sec">Main</div>
+      <a href="student-dashboard.html"><span class="ic">🏠</span> Dashboard</a>
+      <a href="leaderboard.html"><span class="ic">🏆</span> Leaderboard</a>
+      <div class="sb-sec">DSA Tools</div>
+      <a href="dsa-demo.html"><span class="ic">⚡</span> DSA Live Demo</a>
+      <a href="search-demo.html" class="active"><span class="ic">🔍</span> Search Demo</a>
+    </nav>
+    <div class="sb-user">
+      <div class="av" id="uAvatar">?</div>
+      <div class="sb-user-info"><strong id="uName">—</strong><small>Student</small><a href="#" onclick="logout()">Logout</a></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="ph"><h1>🔍 Search Algorithms</h1><p>Compare Recursive Search O(n) vs Binary Search O(log n) on the same student data.</p></div>
+
+    <div class="demo-s">
+      <h3 style="margin-bottom:6px">🌀 Recursive Search — Linked List traversal</h3>
+      <p style="font-size:.84rem;margin-bottom:16px">Walks the Linked List node-by-node, recursively calling itself on <code>node.next</code> until ID matches or list ends.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input class="demo-input" id="rs1" placeholder="Enter Student ID"/>
+        <button class="btn btn-primary btn-sm" onclick="doRecursive()">🌀 Recursive Search</button>
+        <span id="allIds" style="font-size:.76rem;color:var(--muted);align-self:center;font-family:var(--mono)"></span>
+      </div>
+      <div class="out" id="rsOut">Enter a student ID above…</div>
+    </div>
+
+    <div class="demo-s">
+      <h3 style="margin-bottom:6px">⚡ Binary Search — Sorted array</h3>
+      <p style="font-size:.84rem;margin-bottom:16px">Array sorted by ID. Uses low/mid/high pointers — eliminates half the search space each step. O(log n) vs O(n) above.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input class="demo-input" id="bs1" placeholder="Enter Student ID"/>
+        <button class="btn btn-primary btn-sm" onclick="doBinary()">⚡ Binary Search</button>
+      </div>
+      <div class="out" id="bsOut">Enter a student ID above…</div>
+    </div>
+
+    <div class="demo-s">
+      <h3 style="margin-bottom:6px">📊 Performance Comparison</h3>
+      <table style="width:100%;font-size:.84rem"><thead>
+        <tr style="border-bottom:1px solid var(--border)"><th style="padding:8px 0;color:var(--muted)">Algorithm</th><th style="color:var(--muted)">Time</th><th style="color:var(--muted)">Prerequisite</th><th style="color:var(--muted)">100 students</th><th style="color:var(--muted)">10,000 students</th></tr>
+      </thead><tbody>
+        <tr><td style="padding:10px 0;font-family:var(--mono);color:#a89dff">Linear/Recursive</td><td>O(n)</td><td>None</td><td style="color:var(--a2)">100 steps</td><td style="color:var(--a2)">10,000 steps</td></tr>
+        <tr><td style="padding:10px 0;font-family:var(--mono);color:var(--gold)">Binary Search</td><td>O(log n)</td><td>Sorted array</td><td style="color:var(--a3)">7 steps</td><td style="color:var(--a3)">14 steps</td></tr>
+      </tbody></table>
+    </div>
+  </main>
+</div>
+<script src="../js/dsa-engine.js"></script>
+<script src="../js/log-panel.js"></script>
+<script>
+const session=requireAuth('student');
+if(session){document.getElementById('uName').textContent=session.name;document.getElementById('uAvatar').textContent=session.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}
+
+const students=EMS.getAllStudents();
+document.getElementById('allIds').textContent='Available IDs: '+students.map(s=>s.id).join(', ');
+if(students[0]){document.getElementById('rs1').placeholder=`e.g. ${students[0].id}`;document.getElementById('bs1').placeholder=`e.g. ${students[0].id}`}
+
+function doRecursive(){
+  const id=parseInt(document.getElementById('rs1').value);
+  if(isNaN(id)){document.getElementById('rsOut').innerHTML='<span class="err">Enter a valid ID</span>';return}
+  const result=EMS.searchById(id);
+  const logs=DSALogger.getLogs().filter(l=>l.structure==='RecursiveSearch').slice(0,20);
+  document.getElementById('rsOut').innerHTML=logs.reverse().map(l=>`<span class="${l.message.includes('FOUND')?'ok':'info'}">${l.message}</span>`).join('\n')
+    +(result?`\n\n<span class="ok">✅ Result: "${result.name}" | ID:${result.id} | ${result.program}</span>`:`\n\n<span class="err">❌ Not found</span>`);
+  LogPanel.open();
+}
+
+function doBinary(){
+  const id=parseInt(document.getElementById('bs1').value);
+  if(isNaN(id)){document.getElementById('bsOut').innerHTML='<span class="err">Enter a valid ID</span>';return}
+  const result=EMS.binarySearchById(id);
+  const logs=DSALogger.getLogs().filter(l=>l.structure==='BinarySearch').slice(0,20);
+  document.getElementById('bsOut').innerHTML=logs.reverse().map(l=>`<span class="${l.message.includes('FOUND')?'ok':l.message.includes('Step')?'step':'info'}">${l.message}</span>`).join('\n')
+    +(result.student?`\n\n<span class="ok">✅ Found "${result.student.name}" in ${result.steps} steps</span>  vs  <span class="err">${students.length} steps (linear)</span>`:`\n\n<span class="err">❌ Not found in ${result.steps} steps</span>`);
+  LogPanel.open();
+}
+</script>
+</body></html>

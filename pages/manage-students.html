@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Manage Students — DSA TrainHub</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/style.css"></head>
+<body><div class="dash-wrap"><aside class="sidebar"><div class="sb-logo"><div class="nav-logo">DSA <span>TrainHub</span></div></div><nav class="sb-nav"><div class="sb-sec">Admin</div><a href="admin-dashboard.html"><span class="ic">🏠</span> Dashboard</a><a href="manage-students.html" class="active"><span class="ic">👥</span> Manage Students</a><a href="leaderboard.html"><span class="ic">🏆</span> Leaderboard</a><a href="dsa-demo.html"><span class="ic">⚡</span> DSA Live Demo</a></nav><div class="sb-user"><div class="av" style="background:linear-gradient(135deg,var(--a2),var(--accent))">AD</div><div class="sb-user-info"><strong>Admin</strong><small>Administrator</small><a href="#" onclick="logout()">Logout</a></div></div></aside>
+<main class="main"><div class="admin-banner">🛡️ ADMIN · Manage Students (Linked List Operations)</div>
+<div class="ph" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+<div><h1>Manage Students</h1><p>All students stored in Singly Linked List. Remove = unlink node O(n).</p></div>
+<input id="q" placeholder="🔍 Search name…" oninput="filter()" style="background:var(--card);border:1px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:10px;font-family:var(--sans);font-size:.88rem;outline:none;width:240px"/>
+</div>
+<div class="card"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Student</th><th>Program</th><th>Score</th><th>Progress</th><th>Action</th></tr></thead><tbody id="st"></tbody></table></div></div>
+</main></div>
+<script src="../js/dsa-engine.js"></script><script src="../js/log-panel.js"></script>
+<script>
+requireAuth('admin');
+let all=EMS.getAllStudents();
+function render(data){
+  const tb=document.getElementById('st');
+  if(!data.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:40px">No students found.</td></tr>';return}
+  tb.innerHTML=data.map(s=>`<tr><td style="font-family:var(--mono);color:#a89dff">${s.id}</td>
+  <td><strong>${s.name}</strong><br><small style="color:var(--muted)">${s.email}</small></td>
+  <td>${s.program}</td><td style="font-family:var(--mono)">${s.score}</td>
+  <td><div style="display:flex;align-items:center;gap:8px"><div style="width:60px;height:4px;background:var(--border2);border-radius:99px"><div style="width:${s.progress}%;height:100%;background:var(--accent-g);border-radius:99px"></div></div><span style="font-size:.74rem;font-family:var(--mono)">${s.progress}%</span></div></td>
+  <td><button class="btn btn-danger btn-sm" onclick="removeS(${s.id})">Remove</button></td></tr>`).join('');
+}
+function filter(){const q=document.getElementById('q').value.toLowerCase();render(all.filter(s=>s.name.toLowerCase().includes(q)||s.email.toLowerCase().includes(q)))}
+function removeS(id){if(!confirm('Remove this student from Linked List?'))return;EMS.list.remove(id);all=EMS.getAllStudents();filter();LogPanel.open()}
+render(all);
+</script></body></html>

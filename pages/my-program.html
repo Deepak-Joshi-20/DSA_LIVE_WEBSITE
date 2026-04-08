@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>My Program — DSA TrainHub</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../css/style.css"></head>
+<body><div class="dash-wrap"><aside class="sidebar"><div class="sb-logo"><div class="nav-logo">DSA <span>TrainHub</span></div></div><nav class="sb-nav"><div class="sb-sec">Main</div><a href="student-dashboard.html"><span class="ic">🏠</span> Dashboard</a><a href="my-program.html" class="active"><span class="ic">📚</span> My Program</a><a href="assignments.html"><span class="ic">📝</span> Assignments</a><a href="leaderboard.html"><span class="ic">🏆</span> Leaderboard</a><div class="sb-sec">DSA Tools</div><a href="dsa-demo.html"><span class="ic">⚡</span> DSA Live Demo</a><a href="search-demo.html"><span class="ic">🔍</span> Search Demo</a></nav><div class="sb-user"><div class="av" id="uA">?</div><div class="sb-user-info"><strong id="uN">—</strong><small id="uP">—</small><a href="#" onclick="logout()">Logout</a></div></div></aside>
+<main class="main"><div class="ph"><h1 id="pt">My Program</h1><p id="pm">—</p></div>
+<div class="dash-grid">
+<div class="card"><div class="card-title">Curriculum Roadmap <span class="dsa-badge">LinkedList of Topics</span></div>
+<div id="roadmap"></div></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card"><div class="card-title">Enrollment Info</div><div style="font-size:.86rem;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Program</span><strong id="ip">—</strong></div>
+<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Batch</span><strong id="ib">—</strong></div>
+<div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Status</span><span class="pill p-green">Active</span></div>
+</div></div>
+<div class="card"><div class="card-title">Overall Progress</div>
+<div style="text-align:center;padding:10px"><div style="font-size:2.8rem;font-weight:800;color:var(--accent);font-family:var(--mono)" id="pp">—</div>
+<div class="pb" style="margin-top:14px;height:6px"><div class="pb-fill" id="ppb" style="width:0%"></div></div></div></div>
+</div></div></main></div>
+<script src="../js/dsa-engine.js"></script><script src="../js/log-panel.js"></script>
+<script>
+const s=requireAuth('student');
+if(s){
+  document.getElementById('uN').textContent=s.name;document.getElementById('uP').textContent=s.program||'Student';
+  document.getElementById('uA').textContent=s.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('pt').textContent=s.program||'My Program';
+  document.getElementById('pm').textContent=(s.batch||'Batch')+'  ·  Live Classes  ·  12 Weeks';
+  document.getElementById('ip').textContent=s.program||'—';
+  document.getElementById('ib').textContent=s.batch||'—';
+  document.getElementById('pp').textContent=(s.progress||62)+'%';
+  document.getElementById('ppb').style.width=(s.progress||62)+'%';
+}
+const weeks=[{w:'Week 1-2',t:'Arrays & Hashing',done:true},{w:'Week 3-4',t:'Linked Lists & Stack',done:true},{w:'Week 5-6',t:'Trees & BST',cur:true,pct:80},{w:'Week 7-8',t:'Graphs — BFS/DFS',done:false},{w:'Week 9-12',t:'Dynamic Programming',done:false}];
+document.getElementById('roadmap').innerHTML=weeks.map(w=>`<div style="display:flex;gap:14px;padding-bottom:20px">
+  <div style="display:flex;flex-direction:column;align-items:center">
+    <div style="width:32px;height:32px;border-radius:50%;background:${w.done?'var(--a3)':w.cur?'var(--accent)':'var(--border2)'};display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:${w.done||w.cur?'#fff':'var(--muted)'};flex-shrink:0">${w.done?'✓':'→'}</div>
+    <div style="width:2px;flex:1;background:var(--border);margin-top:4px"></div>
+  </div>
+  <div style="padding-bottom:4px">
+    <strong style="color:${w.done?'var(--a3)':w.cur?'var(--accent)':'var(--muted)'};display:block;font-size:.88rem">${w.w}: ${w.t}</strong>
+    ${w.cur?`<div class="pb" style="margin-top:8px;width:200px"><div class="pb-fill" style="width:${w.pct||0}%"></div></div><small style="color:var(--muted);font-size:.72rem">${w.pct||0}% complete</small>`:''}
+    ${w.done?'<span class="pill p-green" style="margin-top:6px;display:inline-block">Completed</span>':''}
+  </div></div>`).join('');
+</script></body></html>

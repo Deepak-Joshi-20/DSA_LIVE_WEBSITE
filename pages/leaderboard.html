@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Leaderboard — DSA TrainHub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="nav-logo">DSA <span>TrainHub</span></div></div>
+    <nav class="sb-nav">
+      <div class="sb-sec">Main</div>
+      <a href="student-dashboard.html"><span class="ic">🏠</span> Dashboard</a>
+      <a href="my-program.html"><span class="ic">📚</span> My Program</a>
+      <a href="assignments.html"><span class="ic">📝</span> Assignments</a>
+      <a href="leaderboard.html" class="active"><span class="ic">🏆</span> Leaderboard</a>
+      <div class="sb-sec">DSA Tools</div>
+      <a href="dsa-demo.html"><span class="ic">⚡</span> DSA Live Demo</a>
+      <a href="search-demo.html"><span class="ic">🔍</span> Search Demo</a>
+    </nav>
+    <div class="sb-user">
+      <div class="av" id="uAvatar">?</div>
+      <div class="sb-user-info"><strong id="uName">—</strong><small>Student</small><a href="#" onclick="logout()">Logout</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="ph">
+      <h1>🏆 Leaderboard</h1>
+      <p>Sorted using <strong style="color:var(--a3)">Merge Sort O(n log n)</strong> — the array is sorted fresh on every page load. Watch the ⚡ DSA Log to see it happen.</p>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" onclick="reload('merge')">▶ Re-run Merge Sort</button>
+      <button class="btn btn-sm" style="border:1px solid var(--border2);color:var(--muted)" onclick="reload('bubble')">▶ Compare: Bubble Sort</button>
+      <span id="sortInfo" style="font-family:var(--mono);font-size:.78rem;color:var(--a3);align-self:center"></span>
+    </div>
+
+    <!-- Podium top 3 -->
+    <div style="display:flex;justify-content:center;align-items:flex-end;gap:16px;margin-bottom:28px;flex-wrap:wrap" id="podium"></div>
+
+    <!-- Full table -->
+    <div class="card">
+      <div class="card-title">Full Rankings <span class="dsa-badge green" style="font-size:.7rem">Merge Sort · O(n log n)</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Student</th><th>Program</th><th>Score</th><th>Progress</th><th>Streak</th></tr></thead>
+          <tbody id="lbTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/dsa-engine.js"></script>
+<script src="../js/log-panel.js"></script>
+<script>
+const session = requireAuth('student');
+if (session) {
+  document.getElementById('uName').textContent = session.name;
+  document.getElementById('uAvatar').textContent = session.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+}
+
+const medals = ['🥇','🥈','🥉'];
+const podiumColors = ['var(--gold)','#9e9e9e','#cd7f32'];
+
+function reload(type='merge') {
+  const t0 = performance.now();
+  const arr = type === 'merge' ? EMS.getLeaderboard() : EMS.getBubbleSorted();
+  const t1 = performance.now();
+  const ms = (t1-t0).toFixed(3);
+
+  document.getElementById('sortInfo').textContent =
+    type === 'merge'
+      ? `✅ Merge Sort: ${arr.length} items in ${ms}ms | O(n log n)`
+      : `⚠ Bubble Sort: ${arr.length} items in ${ms}ms | O(n²)`;
+
+  // Podium
+  document.getElementById('podium').innerHTML = [1,0,2].map(i => {
+    if (!arr[i]) return '';
+    const s = arr[i];
+    const h = [110,130,100][i===0?1:i===1?0:2];
+    return `<div style="text-align:center">
+      <div class="av" style="width:${i===0?56:44}px;height:${i===0?56:44}px;font-size:${i===0?'1rem':'.8rem'};margin:0 auto 8px;background:linear-gradient(135deg,${podiumColors[i]},${podiumColors[i]}88)">${s.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+      <div style="background:var(--card);border:1px solid ${i===0?'var(--gold)':'var(--border)'};border-radius:10px;padding:14px 18px;min-width:110px;min-height:${h}px;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-size:1.4rem">${medals[i]}</div>
+        <strong style="font-size:.88rem;color:var(--white)">${s.name.split(' ')[0]}</strong>
+        <span style="font-family:var(--mono);font-size:.78rem;color:${podiumColors[i]}">${s.score} pts</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Table
+  document.getElementById('lbTable').innerHTML = arr.map((s,i) => `<tr ${session&&s.name===session.name?'style="background:rgba(93,107,255,.08)"':''}>
+    <td style="font-weight:800;font-family:var(--mono)">${medals[i]||('#'+(i+1))}</td>
+    <td><strong>${s.name}</strong></td>
+    <td>${s.program}</td>
+    <td style="font-family:var(--mono);color:#a89dff">${s.score}</td>
+    <td>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:80px;height:4px;background:var(--border2);border-radius:99px"><div style="width:${s.progress}%;height:100%;background:var(--accent-g);border-radius:99px"></div></div>
+        <span style="font-family:var(--mono);font-size:.74rem">${s.progress}%</span>
+      </div>
+    </td>
+    <td>🔥 ${s.streak}d</td>
+  </tr>`).join('');
+}
+
+reload('merge');
+</script>
+</body>
+</html>

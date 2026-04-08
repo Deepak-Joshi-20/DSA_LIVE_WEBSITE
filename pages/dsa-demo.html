@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>⚡ DSA Live Demo — DSA TrainHub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .demo-section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px}
+    .demo-title{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+    .demo-title h3{font-size:1.1rem;color:var(--white)}
+    .demo-desc{font-size:.84rem;color:var(--muted);margin-bottom:20px;line-height:1.6}
+    .demo-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .demo-input{background:var(--bg2);border:1.5px solid var(--border2);color:var(--text);padding:10px 14px;border-radius:10px;font-size:.88rem;font-family:var(--mono);outline:none;transition:border-color .2s}
+    .demo-input:focus{border-color:var(--accent)}
+    .demo-input.wide{min-width:200px}
+    .demo-output{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:var(--mono);font-size:.8rem;line-height:1.8;min-height:60px;color:var(--text);overflow-x:auto}
+    .demo-output .ok{color:var(--a3)}.demo-output .err{color:var(--a2)}.demo-output .info{color:#a89dff}.demo-output .warn{color:var(--gold)}
+
+    /* Linked list visualizer */
+    .ll-viz{display:flex;align-items:center;gap:0;overflow-x:auto;padding:16px 0;min-height:80px}
+    .ll-node{display:flex;align-items:center;gap:0;animation:nodeIn .3s cubic-bezier(.34,1.56,.64,1)}
+    @keyframes nodeIn{from{opacity:0;transform:scale(0.5)}to{opacity:1;transform:scale(1)}}
+    .ll-box{background:var(--card2);border:2px solid var(--accent);border-radius:10px;padding:10px 14px;min-width:100px;text-align:center}
+    .ll-id{font-size:.65rem;color:#a89dff;font-family:var(--mono);font-weight:700}
+    .ll-name{font-size:.82rem;color:var(--white);font-weight:700;margin:2px 0}
+    .ll-prog{font-size:.68rem;color:var(--muted)}
+    .ll-arrow{color:var(--accent);font-size:1.2rem;padding:0 8px;flex-shrink:0}
+    .ll-null{color:var(--a2);font-family:var(--mono);font-size:.9rem;font-weight:700;padding:0 8px}
+    .ll-head{color:var(--a3);font-size:.68rem;font-family:var(--mono);font-weight:700;display:block;text-align:center;margin-bottom:3px}
+
+    /* Stack visualizer */
+    .stack-viz{display:flex;flex-direction:column;gap:0;max-width:300px}
+    .stack-item{background:var(--card2);border:1px solid var(--border2);border-bottom:none;padding:10px 16px;font-size:.84rem;font-family:var(--mono);color:var(--text);transition:all .3s;animation:nodeIn .3s cubic-bezier(.34,1.56,.64,1)}
+    .stack-item:first-child{border:2px solid var(--gold);border-radius:8px 8px 0 0;color:var(--gold)}
+    .stack-item:last-child{border-bottom:1px solid var(--border2);border-radius:0 0 8px 8px}
+    .stack-item:only-child{border-radius:8px;border:2px solid var(--gold)}
+    .stack-label{font-size:.68rem;color:var(--gold);font-family:var(--mono);font-weight:700;text-align:center;padding:4px;background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.2);border-radius:6px;margin-bottom:4px}
+
+    /* Leaderboard */
+    .lb-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;margin-bottom:6px;background:var(--card2);border:1px solid var(--border);animation:nodeIn .3s cubic-bezier(.34,1.56,.64,1)}
+    .lb-row.gold-row{border-color:var(--gold);background:rgba(240,180,41,.06)}
+    .lb-rank{font-size:1.1rem;font-weight:800;width:32px;flex-shrink:0;text-align:center}
+    .lb-name{flex:1;font-size:.88rem;font-weight:700;color:var(--white)}
+    .lb-prog-bar{width:100px;height:5px;background:var(--border2);border-radius:99px;overflow:hidden;flex-shrink:0}
+    .lb-prog-fill{height:100%;border-radius:99px;background:var(--accent-g)}
+    .lb-score{font-family:var(--mono);font-size:.82rem;color:#a89dff;width:60px;text-align:right}
+
+    /* Binary search viz */
+    .arr-viz{display:flex;gap:4px;flex-wrap:wrap;padding:12px 0}
+    .arr-cell{min-width:52px;padding:8px 6px;border-radius:8px;text-align:center;border:2px solid var(--border2);background:var(--card2);transition:all .4s;font-family:var(--mono);font-size:.78rem}
+    .arr-cell.low{border-color:var(--a3);box-shadow:0 0 8px rgba(46,204,143,.3)}
+    .arr-cell.high{border-color:var(--a2);box-shadow:0 0 8px rgba(255,94,122,.3)}
+    .arr-cell.mid{border-color:var(--gold);background:rgba(240,180,41,.1);box-shadow:0 0 12px rgba(240,180,41,.4)}
+    .arr-cell.found{border-color:var(--a3);background:rgba(46,204,143,.15);box-shadow:0 0 16px rgba(46,204,143,.5)}
+    .arr-cell .cell-id{font-size:.62rem;color:var(--muted);display:block}
+    .arr-cell .cell-name{font-size:.7rem;color:var(--text);display:block;margin-top:2px}
+  </style>
+</head>
+<body>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sb-logo"><div class="nav-logo">DSA <span>TrainHub</span></div></div>
+    <nav class="sb-nav">
+      <div class="sb-sec">Main</div>
+      <a href="student-dashboard.html"><span class="ic">🏠</span> Dashboard</a>
+      <a href="my-program.html"><span class="ic">📚</span> My Program</a>
+      <a href="assignments.html"><span class="ic">📝</span> Assignments</a>
+      <a href="leaderboard.html"><span class="ic">🏆</span> Leaderboard</a>
+      <div class="sb-sec">DSA Tools</div>
+      <a href="dsa-demo.html" class="active"><span class="ic">⚡</span> DSA Live Demo</a>
+      <a href="search-demo.html"><span class="ic">🔍</span> Search Demo</a>
+    </nav>
+    <div class="sb-user">
+      <div class="av" id="uAvatar">?</div>
+      <div class="sb-user-info"><strong id="uName">—</strong><small id="uProg">—</small><a href="#" onclick="logout()">Logout</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="ph">
+      <h1>⚡ DSA Live Demo</h1>
+      <p>Every button runs a real data structure. Watch the <strong style="color:#a89dff">⚡ DSA Log panel</strong> (bottom-right) to see exactly what's happening under the hood.</p>
+    </div>
+
+    <!-- ══ 1. LINKED LIST ══════════════════════════════════════ -->
+    <div class="demo-section">
+      <div class="demo-title">
+        <span class="dsa-badge">DSA #1</span>
+        <h3>🔗 Singly Linked List — Enrollment Registry</h3>
+      </div>
+      <p class="demo-desc">Students are stored as <code>Node</code> objects in a Singly Linked List (head → node → node → NULL). Enrolling appends a new node at the tail O(n). Removing finds the node by ID and unlinks it O(n).</p>
+      <div class="demo-controls">
+        <input class="demo-input wide" id="llName" placeholder="Student name" value="Vikram Nair"/>
+        <select class="demo-input" id="llProg">
+          <option value="DSA Foundations">DSA Foundations</option>
+          <option value="DSA Intermediate" selected>DSA Intermediate</option>
+          <option value="Competitive Pro">Competitive Pro</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="llEnroll()">+ Enroll (insert at tail)</button>
+        <input class="demo-input" id="llRemoveId" placeholder="ID to remove" style="width:130px"/>
+        <button class="btn btn-danger btn-sm" onclick="llRemove()">Remove by ID</button>
+      </div>
+      <div style="overflow-x:auto"><div class="ll-viz" id="llViz"></div></div>
+      <div class="demo-output" id="llOut">Click "Enroll" to add a student to the Linked List…</div>
+    </div>
+
+    <!-- ══ 2. STACK ════════════════════════════════════════════ -->
+    <div class="demo-section">
+      <div class="demo-title">
+        <span class="dsa-badge gold">DSA #2</span>
+        <h3>📚 Stack (LIFO) — Undo Enrollment</h3>
+      </div>
+      <p class="demo-desc">Every enrollment is <code>push()</code>-ed onto a Stack. The "Undo" button <code>pop()</code>-s the most recent student and removes them from the registry. Last-In, First-Out — O(1) both ways.</p>
+      <div class="demo-controls">
+        <button class="btn btn-primary btn-sm" onclick="stackPush()">+ Enroll &amp; Push to Stack</button>
+        <button class="btn btn-danger btn-sm" onclick="stackPop()">↩ Undo Last (Stack Pop)</button>
+        <button class="btn btn-sm" style="border:1px solid var(--border2);color:var(--muted)" onclick="stackPeek()">👁 Peek Top</button>
+      </div>
+      <div style="display:flex;gap:20px;flex-wrap:wrap">
+        <div style="flex:1;min-width:240px">
+          <div class="stack-label">▲ TOP (most recent)</div>
+          <div class="stack-viz" id="stackViz"><div style="padding:20px;text-align:center;color:var(--muted);font-size:.82rem">Stack is empty. Enroll a student first.</div></div>
+        </div>
+        <div style="flex:2;min-width:260px"><div class="demo-output" id="stackOut">Stack operations will appear here…</div></div>
+      </div>
+    </div>
+
+    <!-- ══ 3. MERGE SORT — LEADERBOARD ═══════════════════════ -->
+    <div class="demo-section">
+      <div class="demo-title">
+        <span class="dsa-badge green">DSA #3</span>
+        <h3>🏆 Merge Sort — Generate Leaderboard</h3>
+      </div>
+      <p class="demo-desc">Click "Sort Leaderboard" to run Merge Sort on the student array. Divide &amp; Conquer: split array in half recursively, then merge back in sorted order. O(n log n) — much faster than Bubble Sort for large n.</p>
+      <div class="demo-controls">
+        <button class="btn btn-primary btn-sm" onclick="runMergeSort()">▶ Run Merge Sort (O(n log n))</button>
+        <button class="btn btn-sm" style="border:1px solid var(--border2);color:var(--muted)" onclick="runBubbleSort()">▶ Compare: Bubble Sort (O(n²))</button>
+      </div>
+      <div id="lbViz"></div>
+      <div class="demo-output" id="sortOut">Click "Run Merge Sort" to see the leaderboard…</div>
+    </div>
+
+    <!-- ══ 4. RECURSIVE SEARCH ════════════════════════════════ -->
+    <div class="demo-section">
+      <div class="demo-title">
+        <span class="dsa-badge red">DSA #4</span>
+        <h3>🔍 Recursion — Search by Student ID</h3>
+      </div>
+      <p class="demo-desc">Searches the Linked List recursively node by node. Each recursive call moves to the next node. Base cases: null (not found) or id match (found). Watch the depth counter in the log!</p>
+      <div class="demo-controls">
+        <input class="demo-input" id="rsId" placeholder="Enter Student ID (e.g. 1001)" style="width:220px"/>
+        <button class="btn btn-primary btn-sm" onclick="runRecursive()">🔍 Search Recursively</button>
+      </div>
+      <div class="demo-output" id="rsOut">Enter a student ID and click search to see recursion in action…</div>
+    </div>
+
+    <!-- ══ 5. BINARY SEARCH ═══════════════════════════════════ -->
+    <div class="demo-section">
+      <div class="demo-title">
+        <span class="dsa-badge" style="background:rgba(240,180,41,.1);border-color:rgba(240,180,41,.2);color:var(--gold)">DSA #5</span>
+        <h3>⚡ Binary Search — Fast ID Lookup</h3>
+      </div>
+      <p class="demo-desc">Array is sorted by ID first, then Binary Search finds the target in O(log n) steps. low/mid/high pointers are highlighted in real-time as the search narrows down.</p>
+      <div class="demo-controls">
+        <input class="demo-input" id="bsId" placeholder="Enter Student ID" style="width:200px"/>
+        <button class="btn btn-primary btn-sm" onclick="runBinarySearch()">⚡ Binary Search</button>
+      </div>
+      <div class="arr-viz" id="bsViz"></div>
+      <div class="demo-output" id="bsOut">Array sorted by ID. Enter an ID and search to watch Binary Search in action…</div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../js/dsa-engine.js"></script>
+<script src="../js/log-panel.js"></script>
+<script>
+const session = requireAuth('student');
+if (session) {
+  document.getElementById('uName').textContent = session.name;
+  document.getElementById('uProg').textContent = session.program || 'Student';
+  document.getElementById('uAvatar').textContent = session.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+}
+
+// ── RENDER HELPERS ──────────────────────────────────────────
+function renderLL() {
+  const viz = document.getElementById('llViz');
+  const students = EMS.getAllStudents();
+  if (students.length === 0) { viz.innerHTML = '<span style="color:var(--muted);font-family:var(--mono)">head → NULL</span>'; return; }
+  viz.innerHTML = '<div class="ll-node"><span style="font-size:.68rem;color:var(--a3);font-family:var(--mono);font-weight:700;margin-right:4px">head</span><span class="ll-arrow">→</span></div>' +
+    students.map((s, i) => `
+      <div class="ll-node">
+        <div class="ll-box">
+          <span class="ll-id">ID: ${s.id}</span>
+          <div class="ll-name">${s.name.split(' ')[0]}</div>
+          <div class="ll-prog">${s.progress}%</div>
+        </div>
+        ${i < students.length - 1 ? '<span class="ll-arrow">→</span>' : '<span class="ll-arrow">→</span><span class="ll-null">NULL</span>'}
+      </div>`).join('');
+}
+
+function renderStack() {
+  const viz = document.getElementById('stackViz');
+  const items = EMS.getStackHistory();
+  if (items.length === 0) { viz.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:.82rem">Stack is empty.</div>'; return; }
+  viz.innerHTML = items.map((s,i) => `<div class="stack-item">${i===0?'⬆ ':''}ID:${s.id} · ${s.name} · ${s.program}</div>`).join('');
+}
+
+function renderLeaderboard(arr) {
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('lbViz').innerHTML = arr.map((s,i) => `
+    <div class="lb-row ${i===0?'gold-row':''}">
+      <div class="lb-rank">${medals[i] || (i+1)}</div>
+      <div class="lb-name">${s.name}</div>
+      <div class="lb-prog-bar"><div class="lb-prog-fill" style="width:${s.progress}%"></div></div>
+      <div class="lb-score">${s.score} pts</div>
+    </div>`).join('');
+}
+
+function renderBSArray(arr, low=-1, mid=-1, high=-1, found=-1) {
+  document.getElementById('bsViz').innerHTML = arr.map((s,i) => {
+    let cls = 'arr-cell';
+    if (i===found) cls += ' found';
+    else if (i===mid) cls += ' mid';
+    else if (i===low) cls += ' low';
+    else if (i===high) cls += ' high';
+    return `<div class="${cls}"><span class="cell-id">ID:${s.id}</span><span class="cell-name">${s.name.split(' ')[0]}</span></div>`;
+  }).join('');
+}
+
+// ── LINKED LIST ACTIONS ────────────────────────────────────
+function llEnroll() {
+  const name = document.getElementById('llName').value.trim() || 'Anonymous';
+  const prog = document.getElementById('llProg').value;
+  const s = EMS.enroll(name, `${name.toLowerCase().replace(/ /g,'')}@demo.com`, prog, 'Batch 6');
+  renderLL(); renderStack();
+  document.getElementById('llOut').innerHTML = `<span class="ok">✅ Enrolled: "${s.name}" | ID: ${s.id} | Appended to tail of Linked List | New size: ${EMS.size()}</span>`;
+  LogPanel.open();
+}
+
+function llRemove() {
+  const id = parseInt(document.getElementById('llRemoveId').value);
+  if (isNaN(id)) { document.getElementById('llOut').innerHTML = `<span class="err">❌ Enter a valid student ID</span>`; return; }
+  const ok = EMS.list.remove(id);
+  renderLL();
+  document.getElementById('llOut').innerHTML = ok
+    ? `<span class="ok">✅ Removed node ID=${id} from Linked List | Size: ${EMS.size()}</span>`
+    : `<span class="err">❌ Student ID=${id} not found in Linked List</span>`;
+}
+
+// ── STACK ACTIONS ──────────────────────────────────────────
+let stackDemoNames = ['Ananya Joshi','Rohan Gupta','Meera Pillai','Ishaan Sharma','Kavya Reddy'];
+let stackIdx = 0;
+
+function stackPush() {
+  const name = stackDemoNames[stackIdx % stackDemoNames.length];
+  stackIdx++;
+  const s = EMS.enroll(name, `${name.split(' ')[0].toLowerCase()}@demo.com`, 'DSA Intermediate', 'Batch 6');
+  renderStack(); renderLL();
+  document.getElementById('stackOut').innerHTML = `<span class="ok">✅ push("${s.name}") → Stack size: ${EMS.stack.size()}</span>\n<span class="info">Complexity: O(1)</span>`;
+  LogPanel.open();
+}
+
+function stackPop() {
+  const s = EMS.undo();
+  renderStack(); renderLL();
+  if (s) {
+    document.getElementById('stackOut').innerHTML = `<span class="warn">↩ pop() → "${s.name}" removed (UNDO)\nID=${s.id} also removed from Linked List\nStack size now: ${EMS.stack.size()}</span>\n<span class="info">Complexity: O(1)</span>`;
+  } else {
+    document.getElementById('stackOut').innerHTML = `<span class="err">❌ Stack is EMPTY — nothing to undo</span>`;
+  }
+}
+
+function stackPeek() {
+  const s = EMS.stack.peek();
+  document.getElementById('stackOut').innerHTML = s
+    ? `<span class="info">👁 peek() → TOP = "${s.name}" (ID:${s.id})\nStack untouched | size: ${EMS.stack.size()}</span>`
+    : `<span class="err">Stack is empty</span>`;
+  DSALogger.log('Stack', `peek()  →  top = "${s ? s.name : 'null'}"  |  O(1)`);
+}
+
+// ── SORT ACTIONS ───────────────────────────────────────────
+function runMergeSort() {
+  const lb = EMS.getLeaderboard();
+  renderLeaderboard(lb);
+  document.getElementById('sortOut').innerHTML =
+    `<span class="ok">✅ Merge Sort complete | ${lb.length} students sorted by score (desc)</span>\n`+
+    `<span class="info">Algorithm: Divide & Conquer | Complexity: O(n log n) | Stable: Yes</span>\n`+
+    lb.slice(0,5).map((s,i) => `<span class="info">${i+1}. ${s.name} — ${s.score} pts</span>`).join('\n');
+  LogPanel.open();
+}
+
+function runBubbleSort() {
+  const arr = EMS.getBubbleSorted();
+  renderLeaderboard(arr);
+  document.getElementById('sortOut').innerHTML =
+    `<span class="warn">⚠ Bubble Sort complete | ${arr.length} students sorted</span>\n`+
+    `<span class="err">Complexity: O(n²) — much slower than Merge Sort for large arrays!</span>\n`+
+    `<span class="info">Use Merge Sort in production. Bubble Sort is for teaching only.</span>`;
+  LogPanel.open();
+}
+
+// ── RECURSIVE SEARCH ──────────────────────────────────────
+function runRecursive() {
+  const id = parseInt(document.getElementById('rsId').value);
+  if (isNaN(id)) { document.getElementById('rsOut').innerHTML = `<span class="err">❌ Enter a valid student ID (check IDs in Linked List above)</span>`; return; }
+  const result = EMS.searchById(id);
+  document.getElementById('rsOut').innerHTML = result
+    ? `<span class="ok">✅ FOUND: "${result.name}" | ID: ${result.id} | Program: ${result.program}</span>\n<span class="info">Check the DSA Log for the full recursion trace with depth levels!</span>`
+    : `<span class="err">❌ Student ID=${id} not found | Recursion traversed entire list</span>\n<span class="info">Base case hit: node === null at end of list</span>`;
+  LogPanel.open();
+}
+
+// ── BINARY SEARCH ─────────────────────────────────────────
+function runBinarySearch() {
+  const id = parseInt(document.getElementById('bsId').value);
+  if (isNaN(id)) { document.getElementById('bsOut').innerHTML = `<span class="err">❌ Enter a valid student ID</span>`; return; }
+  const sorted = EMS.getAllStudents().sort((a,b)=>a.id-b.id);
+  if (sorted.length === 0) { document.getElementById('bsOut').innerHTML = `<span class="err">❌ No students enrolled yet</span>`; return; }
+  renderBSArray(sorted);
+
+  // Animate steps
+  const steps = [];
+  let low=0, high=sorted.length-1, found=-1, step=0;
+  while (low <= high) {
+    const mid = Math.floor((low+high)/2);
+    steps.push({low,mid,high});
+    if (sorted[mid].id === id) { found = mid; break; }
+    else if (sorted[mid].id < id) low = mid+1;
+    else high = mid-1;
+    step++;
+  }
+
+  let i=0;
+  const interval = setInterval(() => {
+    if (i < steps.length) {
+      const {low,mid,high} = steps[i];
+      renderBSArray(sorted, low, mid, high, -1);
+      document.getElementById('bsOut').innerHTML = `<span class="info">Step ${i+1}: low=${low} mid=${mid} high=${high} | arr[mid].id=${sorted[mid].id}</span>`;
+      i++;
+    } else {
+      renderBSArray(sorted, -1, -1, -1, found);
+      document.getElementById('bsOut').innerHTML = found >= 0
+        ? `<span class="ok">✅ FOUND at index ${found} in ${steps.length} steps | O(log ${sorted.length}) = ${steps.length} comparisons vs ${sorted.length} linear</span>`
+        : `<span class="err">❌ NOT FOUND in ${steps.length} steps</span>`;
+      clearInterval(interval);
+    }
+  }, 600);
+  LogPanel.open();
+  const {index,steps:s} = EMS.binarySearchById(id);
+}
+
+// Init renders
+renderLL(); renderStack();
+// Pre-populate binary search with all student IDs hint
+const allIds = EMS.getAllStudents().map(s=>s.id);
+if (allIds.length) document.getElementById('bsId').placeholder = `e.g. ${allIds[0]}`;
+renderBSArray(EMS.getAllStudents().sort((a,b)=>a.id-b.id));
+
+// Show first leaderboard on load
+runMergeSort();
+</script>
+</body>
+</html>
